@@ -1,0 +1,15 @@
+# robots.txt for Deal Bandit
+# https://dealbandit.com/robots.txt
+
+User-agent: *
+Allow: /
+
+# Disallow admin or private sections (add as needed)
+# Disallow: /admin/
+# Disallow: /private/
+
+# Sitemap location
+Sitemap: https://dealbandit.com/sitemap.xml
+
+# Crawl delay (optional, remove if not needed)
+# Crawl-delay: 1

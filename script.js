@@ -36,15 +36,112 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Add active state to CTA buttons on click
+    // Waitlist Modal functionality
+    const modal = document.getElementById('waitlistModal');
     const ctaButtons = document.querySelectorAll('.btn-primary');
+    const closeButton = document.querySelector('.modal-close');
+    const waitlistForm = document.getElementById('waitlistForm');
+    const successMessage = document.getElementById('successMessage');
+
+    // Open modal when CTA buttons are clicked
     ctaButtons.forEach(button => {
         button.addEventListener('click', () => {
-            // Simulate Chrome extension installation
-            console.log('Add to Chrome clicked - redirect to Chrome Web Store');
-            // In production, replace with actual Chrome Web Store URL
-            // window.open('https://chrome.google.com/webstore/detail/your-extension-id', '_blank');
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden'; // Prevent background scrolling
         });
+    });
+
+    // Close modal
+    function closeModal() {
+        modal.classList.remove('active');
+        document.body.style.overflow = ''; // Restore scrolling
+
+        // Reset form after a delay
+        setTimeout(() => {
+            waitlistForm.reset();
+            waitlistForm.style.display = 'flex';
+            successMessage.style.display = 'none';
+        }, 300);
+    }
+
+    closeButton.addEventListener('click', closeModal);
+
+    // Close modal when clicking outside
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+            closeModal();
+        }
+    });
+
+    // Close modal on Escape key
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal.classList.contains('active')) {
+            closeModal();
+        }
+    });
+
+    // Form submission
+    waitlistForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const emailInput = document.getElementById('email');
+        const nameInput = document.getElementById('name');
+        const emailError = document.getElementById('emailError');
+        const submitButton = waitlistForm.querySelector('button[type="submit"]');
+
+        // Clear previous errors
+        emailError.classList.remove('visible');
+        emailError.textContent = '';
+
+        // Validate email
+        const email = emailInput.value.trim();
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if (!email || !emailRegex.test(email)) {
+            emailError.textContent = 'Please enter a valid email address';
+            emailError.classList.add('visible');
+            emailInput.focus();
+            return;
+        }
+
+        // Disable submit button during submission
+        submitButton.disabled = true;
+        submitButton.textContent = 'Joining...';
+
+        try {
+            // TODO: Replace with your actual backend endpoint or email service
+            // Example services: Mailchimp, ConvertKit, EmailOctopus, Google Sheets
+
+            // Simulated API call (replace with real endpoint)
+            await new Promise(resolve => setTimeout(resolve, 1000));
+
+            // For now, just log to console
+            console.log('Waitlist signup:', {
+                email: email,
+                name: nameInput.value.trim() || 'Not provided',
+                timestamp: new Date().toISOString()
+            });
+
+            // Show success message
+            waitlistForm.style.display = 'none';
+            successMessage.style.display = 'block';
+
+            // Track conversion (if you add analytics later)
+            if (window.gtag) {
+                window.gtag('event', 'waitlist_signup', {
+                    'event_category': 'engagement',
+                    'event_label': 'waitlist'
+                });
+            }
+
+        } catch (error) {
+            emailError.textContent = 'Something went wrong. Please try again.';
+            emailError.classList.add('visible');
+            console.error('Waitlist signup error:', error);
+        } finally {
+            submitButton.disabled = false;
+            submitButton.textContent = 'Join Waitlist';
+        }
     });
 
     // Add parallax effect to hero section on scroll
